@@ -1,12 +1,14 @@
 # CutCheck
 
+[Open CutCheck in your browser](https://1wonderofu10-afk.github.io/cutcheck/) · Drop a UTF-8 SRT file up to 5 MB or paste its text. Adjust the limits and download the plain text report. Reports may contain dialogue. Keep them private.
+
 Check an SRT subtitle file for timing and readability issues offline, in a browser. The interface is in Russian.
 
 [Руководство на русском](README.ru.md)
 
 ## Who uses this and why it matters
 
-CutCheck is designed for video editors who need to check subtitles before delivering a cut. A short caption can disappear too quickly to read, and a mistyped timestamp can leave two captions on screen at once. Reviewing a timeline by eye can miss both. CutCheck lists the affected blocks with their original timestamps and text so an editor can locate them in the source file. The check runs locally, which lets editors inspect unpublished dialogue without uploading a client’s transcript. This is an initial version. External usage has not yet been measured.
+CutCheck is designed for video editors who need to check subtitles before delivering a cut. A short caption can disappear too quickly to read, and a mistyped timestamp can leave two captions on screen at once. Reviewing a timeline by eye can miss both. CutCheck lists the affected blocks with their original timestamps and text so an editor can locate them in the source file. The check runs locally, which lets editors inspect unpublished dialogue without uploading a client’s transcript. External usage has not yet been measured.
 
 ## Quick start
 

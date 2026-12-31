@@ -1,5 +1,7 @@
 # CutCheck
 
+[Открыть CutCheck в браузере](https://1wonderofu10-afk.github.io/cutcheck/) · Перетащите SRT до 5 МБ или вставьте текст. В настройках можно изменить пороги проверки. В отчёте TXT есть текст субтитров, поэтому не публикуйте его без разрешения.
+
 Offline SRT quality checks for video editors. Open index.html in your browser and choose a UTF-8 SRT file. No dependencies or network requests. Russian interface.
 
 ## Как проверить субтитры
