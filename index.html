@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CutCheck • Проверка субтитров</title>
+<style>
+body{max-width:760px;margin:9vh auto;padding:0 20px;background:#111719;color:#f6faf8;font:17px/1.5 system-ui}b{color:#8befbe}h1{font-size:clamp(28px,6vw,46px);line-height:1.1}p{color:#becbc7}section,li{background:#1d2829;padding:18px;border-radius:14px;margin:10px 0}input,button,::file-selector-button{font:inherit;max-width:100%}button,::file-selector-button{background:#8befbe;color:#102822;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;margin:6px 6px 6px 0}ul{padding:0;list-style:none}li{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid #ffc480}
+</style>
+<main><b>CUTCHECK / 01</b><h1>Проверка субтитров</h1>
+<p>Выбери файл SRT в кодировке UTF-8. Всё работает на твоём устройстве.</p>
+<section><input type="file" accept=".srt" aria-label="Файл SRT" id="file"><br><button id="demo">Проверить пример</button></section>
+<p>Проверяем таймкоды, пересечения, строки длиннее 32 символов, больше двух строк и скорость выше 17 знаков в секунду. Пороги ориентировочные.</p>
+<h2 id="status" aria-live="polite"></h2><ul id="results"></ul></main>
+<script>
+function check(raw){
+ const data=raw.replace(/\r\n?/g,'\n').trim()
+ const blocks=data?data.split(/\n(?:[ \t]*\n)+/):[]
+ const issues=[]
+ let end=-1,previous=-1
+ const stamp=t=>t.split(/[:,.]/).reduce((a,v,i)=>a*[1,60,60,1000][i]+Number(v),0)
+ const pattern=/^(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})\s*-->\s*(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})$/
+ blocks.forEach((block,i)=>{
+  const lines=block.split('\n').map(s=>s.trim())
+  if(/^\d+$/.test(lines[0]))lines.shift()
+  const time=lines.shift(),m=time.match(pattern),errors=[]
+  const visible=lines.map(s=>s.replace(/<[^>]*>/g,'').trim()).filter(Boolean)
+  if(!visible.length)errors.push('Нет текста')
+  if(visible.length>2)errors.push('Больше двух строк')
+  if(visible.some(s=>[...s].length>32))errors.push('Длинная строка')
+  if(!m)errors.push('Ошибка формата таймкода')
+  else{
+   const a=stamp(m[1]),b=stamp(m[2])
+   if(b<=a)errors.push('Конец должен быть позже начала')
+   else{
+    if(a<previous)errors.push('Нарушен порядок реплик')
+    else if(a<end)errors.push('Пересечение с предыдущими репликами')
+    if([...visible.join(' ')].length*1000/(b-a)>17)errors.push('Слишком быстро')
+    previous=a
+    end=Math.max(end,b)
+   }
+  }
+  if(errors.length)issues.push(['Блок '+(i+1)+' · '+errors.join(' · '),time,...lines].join('\n'))
+ })
+ return {count:blocks.length,issues}
+}
+</script>
+<script>
+const file=document.querySelector('#file'),out=document.querySelector('#results'),heading=document.querySelector('#status')
+function show(raw){
+ const {count,issues}=check(raw)
+ heading.textContent=count?'Реплик — '+count+' · С замечаниями — '+issues.length:'Файл пуст'
+ out.replaceChildren(...issues.map(s=>{const li=document.createElement('li');li.textContent=s;return li}))
+}
+file.onchange=async()=>{if(!file.files.length)return;try{show(new TextDecoder('utf-8',{fatal:true}).decode(await file.files[0].arrayBuffer()))}catch{out.replaceChildren();heading.textContent='Не удалось прочитать файл. Проверь кодировку UTF-8.'}}
+document.querySelector('#demo').onclick=()=>{file.value='';show('1\n00:00:00,000 --> 00:00:02,000\nПервый кадр\n\n2\n00:00:01,800 --> 00:00:02,200\nА вот следующая реплика')}
+</script></html>
